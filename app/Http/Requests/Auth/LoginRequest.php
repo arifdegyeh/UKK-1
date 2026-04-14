@@ -28,8 +28,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nis' => ['required_without:email', 'string'],
-            'email' => ['required_without:nis', 'string', 'email'],
+            'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ];
     }
@@ -43,28 +42,11 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $credentials = [];
-        $identifier = $this->has('nis') ? 'nis' : 'email';
-
-        if ($this->has('nis')) {
-            $credentials = [
-                'nis' => $this->input('nis'),
-                'password' => $this->input('password'),
-                'role' => 'siswa'
-            ];
-        } else {
-            $credentials = [
-                'email' => $this->input('email'),
-                'password' => $this->input('password'),
-                'role' => 'admin'
-            ];
-        }
-
-        if (!Auth::attempt($credentials, $this->boolean('remember'))) {
+        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                $identifier => trans('auth.failed'),
+                'email' => trans('auth.failed'),
             ]);
         }
 
@@ -78,7 +60,7 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (!RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
         }
 
@@ -99,7 +81,6 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        $identifier = $this->has('nis') ? 'nis' : 'email';
-        return Str::transliterate(Str::lower($this->input($identifier)) . '|' . $this->ip());
+        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
     }
 }
