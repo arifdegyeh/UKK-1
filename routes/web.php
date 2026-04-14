@@ -17,7 +17,7 @@ Route::middleware('auth')->group(function () {
 
     // Siswa Routes
     Route::middleware('role:siswa')->group(function () {
-        Route::get('/siswa/dasboard', [DashboardController::class, 'siswa'])->name('dasboard.siswa');
+        Route::get('/siswa/dashboard', [DashboardController::class, 'siswa'])->name('dashboard.siswa');
         Route::get('/siswa/aspirasi', [AspirasiController::class, 'index'])->name('aspirasi.saya');
         Route::get('/siswa/aspirasi/create', [AspirasiController::class, 'createForm'])->name('aspirasi.create');
         Route::post('/siswa/aspirasi', [AspirasiController::class, 'store'])->name('aspirasi.store');
@@ -26,9 +26,9 @@ Route::middleware('auth')->group(function () {
 
     // Admin Routes
     Route::middleware('role:admin')->group(function () {
-        Route::get('/admin/dasboard', [DashboardController::class, 'index'])->name('dasboard'); // admin dashboard
+        Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('dashboard'); // admin dashboard
         Route::get('/admin/aspirasi', [AspirasiController::class, 'adminIndex'])->name('admin.aspirasi');
-        Route::post('/admin/aspirasi/{id}/status', [AspirasiController::class, 'updateStatus'])->name('admin.aspirasi.update');
+        Route::patch('/admin/aspirasi/{id}/status', [AspirasiController::class, 'updateStatus'])->name('admin.aspirasi.status');
         Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users');
         Route::post('/admin/users', [UserController::class, 'store'])->name('admin.users.store');
         Route::delete('/admin/users/{id}', [UserController::class, 'destroy'])->name('admin.users.destroy');

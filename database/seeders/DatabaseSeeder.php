@@ -22,6 +22,16 @@ class DatabaseSeeder extends Seeder
             'role' => 'admin',
         ]);
 
+        // Create default student
+        User::create([
+            'name' => 'Siswa Contoh',
+            'email' => 'siswa@siswa.com',
+            'nis' => '123456',
+            'password' => Hash::make('password'),
+            'role' => 'siswa',
+            'kelas' => 'XII RPL 1',
+        ]);
+
 
 
         // Create default categories

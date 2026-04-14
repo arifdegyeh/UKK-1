@@ -59,7 +59,7 @@ class AspirasiController extends Controller
             'lampiran' => count($lampiranPaths) > 0 ? $lampiranPaths : null,
         ]);
 
-        return redirect()->route('dasboard.siswa')->with('success', 'Aspirasi berhasil dikirim!');
+        return redirect()->route('dashboard.siswa')->with('success', 'Aspirasi berhasil dikirim!');
     }
 
     /**

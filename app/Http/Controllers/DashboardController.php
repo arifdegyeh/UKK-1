@@ -23,7 +23,7 @@ class DashboardController extends Controller
         $totalKategori = Kategori::count();
         $aspirasiTerbaru = Aspirasi::with(['siswa', 'kategori'])->latest()->take(5)->get();
 
-        return view('admin.dasboard', compact(
+        return view('admin.dashboard', compact(
             'totalAspirasi',
             'pendingAspirasi',
             'prosesAspirasi',
@@ -50,7 +50,7 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        return view('siswa.dasboard', compact(
+        return view('siswa.dashboard', compact(
             'totalAspirasi',
             'pendingAspirasi',
             'prosesAspirasi',

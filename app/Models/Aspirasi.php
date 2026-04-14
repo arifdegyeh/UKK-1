@@ -1,134 +1,50 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Models;
 
-use Illuminate\Http\Request;
-use App\Models\Aspirasi;
-use App\Models\Kategori;
-use App\Models\Feedback;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
-class AspirasiController extends Controller
+class Aspirasi extends Model
 {
-    /**
-     * Show the admin aspirasi management page.
-     */
-    public function adminIndex()
-    {
-        $aspirasis = Aspirasi::with(['siswa', 'kategori', 'feedbacks'])
-            ->latest('created_at')
-            ->get();
+    use HasFactory;
 
-        return view('admin.aspirasi', compact('aspirasis'));
+    protected $fillable = [
+        'siswa_id',
+        'kategori_id',
+        'judul',
+        'lokasi',
+        'prioritas',
+        'deskripsi',
+        'lampiran',
+        'status',
+    ];
+
+    protected $casts = [
+        'lampiran' => 'array',
+    ];
+
+    /**
+     * Get the student who created this aspirasi.
+     */
+    public function siswa()
+    {
+        return $this->belongsTo(User::class, 'siswa_id');
     }
 
     /**
-     * Show student aspirasi creation form.
+     * Get the category of this aspirasi.
      */
-    public function createForm()
+    public function kategori()
     {
-        $kategoris = Kategori::all();
-        return view('siswa.aspirasi-create', compact('kategoris'));
+        return $this->belongsTo(Kategori::class, 'kategori_id');
     }
 
     /**
-     * Store a new aspirasi (from student form).
+     * Get feedbacks for this aspirasi.
      */
-    public function store(Request $request)
+    public function feedbacks()
     {
-        $request->validate([
-            'judul' => 'required|string|max:255',
-            'kategori_id' => 'required|exists:kategoris,id',
-            'lokasi' => 'required|string|max:255',
-            'prioritas' => 'required|in:rendah,sedang,tinggi',
-            'deskripsi' => 'required|string|max:1000',
-            'lampiran' => 'nullable|array',
-            'lampiran.*' => 'image|mimes:jpg,jpeg,png|max:5120',
-        ]);
-
-        $lampiranPaths = [];
-
-        if ($request->hasFile('lampiran')) {
-            foreach ($request->file('lampiran') as $file) {
-                $lampiranPaths[] = $file->store('aspirasi-lampiran', 'public');
-            }
-        }
-
-        Aspirasi::create([
-            'siswa_id' => auth()->id(),
-            'kategori_id' => $request->kategori_id,
-            'judul' => $request->judul,
-            'lokasi' => $request->lokasi,
-            'prioritas' => $request->prioritas,
-            'deskripsi' => $request->deskripsi,
-            'lampiran' => !empty($lampiranPaths) ? json_encode($lampiranPaths) : null,
-            'status' => 'pending' // default status
-        ]);
-
-        return redirect()->route('dashboard.siswa')
-            ->with('success', 'Aspirasi berhasil dikirim!');
-    }
-
-    /**
-     * Show list of aspirasi for student (Aspirasi Saya).
-     */
-    public function index()
-    {
-        $aspirasis = Aspirasi::with(['kategori', 'feedbacks.admin'])
-            ->where('siswa_id', auth()->id())
-            ->latest('created_at')
-            ->get();
-
-        return view('siswa.aspirasi-saya', compact('aspirasis'));
-    }
-
-    /**
-     * Update status of an aspirasi (admin action).
-     */
-    public function updateStatus(Request $request, $id)
-    {
-        $request->validate([
-            'status' => 'required|in:pending,proses,selesai,ditolak',
-        ]);
-
-        $aspirasi = Aspirasi::findOrFail($id);
-        $aspirasi->update([
-            'status' => $request->status
-        ]);
-
-        return redirect()->route('admin.aspirasi')
-            ->with('success', 'Status aspirasi berhasil diubah menjadi ' . ucfirst($request->status) . '!');
-    }
-
-    /**
-     * Store feedback for an aspirasi (admin action).
-     */
-    public function storeFeedback(Request $request, $aspirasiId)
-    {
-        $request->validate([
-            'komentar' => 'required|string|max:1000',
-        ]);
-
-        $aspirasi = Aspirasi::findOrFail($aspirasiId);
-
-        Feedback::create([
-            'aspirasi_id' => $aspirasi->id,
-            'admin_id' => auth()->id(),
-            'komentar' => $request->komentar,
-        ]);
-
-        return redirect()->route('admin.aspirasi')
-            ->with('success', 'Feedback berhasil diberikan!');
-    }
-
-    /**
-     * Delete a feedback.
-     */
-    public function destroyFeedback($id)
-    {
-        $feedback = Feedback::findOrFail($id);
-        $feedback->delete();
-
-        return redirect()->route('admin.aspirasi')
-            ->with('success', 'Feedback berhasil dihapus.');
+        return $this->hasMany(Feedback::class, 'aspirasi_id');
     }
 }
